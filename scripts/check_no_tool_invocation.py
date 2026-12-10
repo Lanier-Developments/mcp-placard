@@ -46,12 +46,15 @@ def violations_in_source(source: str, path: Path) -> Iterator[str]:
             name = _called_name(node)
             if name in FORBIDDEN_CALL_NAMES:
                 yield f"{path}:{node.lineno}: call to {name}() — tool invocation is forbidden"
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            if node.value in FORBIDDEN_METHOD_STRINGS:
-                yield (
-                    f"{path}:{node.lineno}: literal {node.value!r} — "
-                    "the tools/call method must never appear in library code"
-                )
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value in FORBIDDEN_METHOD_STRINGS
+        ):
+            yield (
+                f"{path}:{node.lineno}: literal {node.value!r} — "
+                "the tools/call method must never appear in library code"
+            )
 
 
 def scan(root: Path) -> list[str]:
